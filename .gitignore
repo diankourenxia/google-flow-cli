@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+out/
+tmp/
+*.mp4
+*.jpg
+*.jpeg
+*.png
+*.webp
+report.json
+.env

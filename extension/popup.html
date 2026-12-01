@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Google Flow Local Bridge</title>
+  <style>
+    body {
+      width: 310px;
+      margin: 0;
+      padding: 14px;
+      background: #14171c;
+      color: #f1efe9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    h1 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+    .pill {
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #272c35; color: #9aa3b0;
+    }
+    .pill.on { background: rgba(27, 122, 67, 0.28); color: #6ce08f; }
+    label { display: block; margin: 10px 0 4px; color: #aab2bf; font-size: 12px; }
+    input {
+      width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.14); background: #1e232b; color: #f1efe9;
+      font-size: 12px;
+    }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    button {
+      flex: 1; padding: 8px 10px; border-radius: 8px; border: 0; cursor: pointer;
+      font-weight: 600; font-size: 12px; background: #4285f4; color: #0f1217;
+    }
+    button.sec { background: #262c36; color: #e2e6ee; }
+    .meta { margin-top: 10px; font-size: 11px; color: #8c95a3; word-break: break-all; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <h1>
+    <span>Google Flow Local Bridge</span>
+    <span class="pill" id="status-pill">OFFLINE</span>
+  </h1>
+  <label for="bridge-url">Local Bridge URL (127.0.0.1 only)</label>
+  <input id="bridge-url" type="text" placeholder="http://127.0.0.1:18790" />
+  <label for="bridge-token">Optional Token (FLOW_BRIDGE_TOKEN)</label>
+  <input id="bridge-token" type="password" placeholder="Leave blank if unset" />
+  <div class="row">
+    <button id="save-btn">Save & Reconnect</button>
+    <button class="sec" id="open-flow-btn">Open Flow</button>
+  </div>
+  <div class="meta" id="meta">Checking local bridge...</div>
+  <script src="popup.js"></script>
+</body>
+</html>

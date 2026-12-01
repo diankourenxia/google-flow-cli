@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Google Flow Local Bridge",
+  "version": "1.0.0",
+  "description": "Connects your local google-flow-cli / AI agent scripts to an already-logged-in Google Flow tab via localhost only.",
+  "permissions": [
+    "alarms",
+    "debugger",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://flow.google.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Google Flow Local Bridge",
+    "default_popup": "popup.html"
+  }
+}

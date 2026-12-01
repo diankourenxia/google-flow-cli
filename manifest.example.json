@@ -1,0 +1,35 @@
+[
+  {
+    "id": "kyoto_4k_hero",
+    "type": "image",
+    "model": "nano-banana-2.1",
+    "aspect": "16:9",
+    "upscale": "4k",
+    "out": "./out/kyoto-4k.jpg",
+    "prompt": "Cinematic night photograph of a narrow Kyoto alley during light spring rain, warm wooden teahouse window glowing softly, rain reflections on wet stone, a ceramic teacup on the sill with delicate steam, 35mm film grain, realistic lighting"
+  },
+  {
+    "id": "kyoto_draft_720p",
+    "type": "video",
+    "model": "omni-1.2-flash",
+    "video_mode": "ingredients",
+    "aspect": "16:9",
+    "resolution": "360p",
+    "duration": 8,
+    "upscale": "720p-upscaled",
+    "out": "./out/kyoto-draft-720p.mp4",
+    "prompt": "Slow dolly-in along a rain-soaked Kyoto teahouse alley at dusk, gentle rain falling onto stone paving, warm lantern glow reflecting in puddles, soft ambient rainfall audio"
+  },
+  {
+    "id": "watch_final_1080p",
+    "type": "video",
+    "model": "omni-1.2-flash",
+    "video_mode": "ingredients",
+    "aspect": "9:16",
+    "resolution": "720p",
+    "duration": 8,
+    "upscale": "1080p",
+    "out": "./out/watch-final-1080p.mp4",
+    "prompt": "Ultra-close-up commercial macro video of a luxury skeleton mechanical watch rotating smoothly on dark basalt stone, golden gears ticking rhythmically, subtle amber rim light, crisp mechanical ticking sound"
+  }
+]
