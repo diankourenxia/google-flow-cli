@@ -6,6 +6,7 @@ out/
 tmp/
 *.mp4
 *.jpg
+!docs/showcase.jpg
 *.jpeg
 *.png
 *.webp

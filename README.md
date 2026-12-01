@@ -2,6 +2,10 @@
 
 **让 Antigravity（反重力）、Cursor、Claude Code 或本地脚本，通过轻量 Chrome MV3 插件或本地 CDP 直接调用你自己的 Google Flow 额度出 4K 图和 1080p 视频。**
 
+> **English TL;DR:** Zero-dependency Python 3.10+ CLI + ~200-line auditable Chrome MV3 extension to drive your own already-logged-in `flow.google.com` tab from AI coding agents (Antigravity / Cursor / Claude Code) or local batch scripts. Generate 4K images (`Nano Banana 2.1`) and 1080p native-audio videos (`Omni 1.2 Flash`) using your own Google One / Google Flow quota — never exports cookies, never bypasses login/CAPTCHA, binds `127.0.0.1` only.
+
+![Real batch outputs generated via google-flow-cli](docs/showcase.jpg)
+
 零第三方依赖（纯 Python 3.10+ 标准库 + 200 余行可审计 Chrome MV3 扩展），复用你日常已登录的 Chrome 会话与自有 Google One / Google Flow 积分池。
 
 > **合规与安全声明（使用前请阅读）**
