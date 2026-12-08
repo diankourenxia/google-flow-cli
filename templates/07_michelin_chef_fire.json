@@ -1,0 +1,13 @@
+{
+  "id": "07_michelin_chef_fire",
+  "title": "米其林明火商拍",
+  "genre": "深夜厨房炙烤纪录片",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "stillPrompt": "Vertical 9:16 live-action Michelin documentary cinema still shot on ARRI Alexa Mini LF, 50mm f/1.4 Cooke prime lens, Kodak Vision3 500T. Inside a dark moody open-kitchen chef counter at night: warm amber overhead pin-spots and dramatic glowing golden wood-fire flames leap briefly from a heavy cast-iron skillet in the lower foreground, sending tiny crisp orange embers and swirling savory smoke upward. A 34-year-old East Asian executive chef in a dark charcoal linen chef jacket with realistic slight sheen of kitchen sweat, sharp natural cheekbones, and authentic focused eyes leans slightly over the dark stone pass, gripping the cast-iron pan handle firmly with a folded cotton kitchen towel and tossing seared wagyu cubes mid-flame. Out-of-focus foreground dark ceramic plating bowls add optical depth, realistic forearm tendons and unretouched skin pores, zero stock-photo lighting, pure Chef's Table theatrical realism.",
+  "videoPrompt": "Intense tactile live-action culinary motion directly from this frame. Golden flames lick brightly around the heavy cast-iron skillet as the chef smoothly flips seared wagyu cubes once in mid-air with practiced wrist control, sending glowing orange sparks and curling aromatic smoke drifting through the overhead warm pin-spot; warm firelight flickers authentically across his focused face and cheekbones. Slow subtle handheld cinema push-in, crisp sizzling sear and low open-fire crackle sound. Strict hand, pan, and face realism."
+}

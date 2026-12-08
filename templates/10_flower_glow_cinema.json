@@ -1,0 +1,13 @@
+{
+  "id": "10_flower_glow_cinema",
+  "title": "暗林逆光发光花海",
+  "genre": "电影级治愈美学",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "videoPrompt": "Live-action 35mm cinema motion from this frame. Slow delicate handheld push-in as warm sunset breeze drifts glowing translucent petals across the golden sunbeam; she gently cups the sunlit blossom cluster in quiet absorption and smiles softly toward the flowers (never looking at the camera). Natural 35mm film grain, gentle breeze rustling leaves.",
+  "stillPrompt": "Vertical 9:16 live-action 35mm cinema still shot on ARRI Alexa Mini LF with an 85mm f/1.4 vintage prime lens. Practical Light only: blazing low-angle 3800K golden sunset streams strictly from behind dense white gardenias and translucent coral-peach peonies against a deep shaded twilight-emerald courtyard wall, shadows rich deep forest green. Heavy dreamy out-of-focus foreground bokeh of sunlit petals frames the lower-left and right lens edges for three-layer optical depth. An East Asian young woman in a flowing raw-silk ivory dress stands in three-quarter side profile, gazing softly down at a glowing backlit flower cluster in quiet absorption, golden rim light wrapping her dark hair and fingertips with subtle Kodak 500T amber halation, authentic skin texture."
+}

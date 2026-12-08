@@ -1,0 +1,13 @@
+{
+  "id": "04_wuxia_bamboo_mist",
+  "title": "新中式电影实拍",
+  "genre": "晨雾竹林国风古装",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "stillPrompt": "Vertical 9:16 live-action theatrical Chinese cinema still in the naturalistic style of Hou Hsiao-hsien and Zhang Yimou, shot on 35mm Kodak Vision3 250D with an 85mm f/1.4 vintage prime lens. Real misty mountain bamboo forest at cool silver-green dawn after rain, layered emerald bamboo trunks fading into atmospheric mountain fog, heavy out-of-focus wet bamboo leaves framing the foreground edges. A 26-year-old East Asian woman with authentic unretouched natural skin, slender dark eyebrows, and damp loose strands framing her jawline wears understated muted slate-celadon raw woven linen and gauze traditional Hanfu with visible cloth weave and simple dark wood hairpin—zero gaudy fantasy glow or influencer beauty filter. Holding an oiled bamboo-paper umbrella resting lightly on her shoulder in three-quarter profile, she tilts her chin slightly upward gazing at glistening rain mist drifting between high bamboo fronds. Cool overcast morning key light, deep rich organic emerald shadows, crisp real cinema film texture.",
+  "videoPrompt": "Poetic naturalistic live-action cinema motion from this exact frame. Fine silver rain mist drifts gently across the misty bamboo forest as raindrops fall off high bamboo leaves and tap lightly onto the oiled-paper umbrella; she slowly raises the umbrella slightly and turns her gaze gently along the misty forest path, loose dark hair strands and sheer slate-celadon linen sleeves stirring organically in the cool mountain breeze. Slow stately dolly push-in past the out-of-focus foreground wet bamboo leaves. Natural quiet rain tapping on oiled paper and rustling bamboo leaves. Strict face, costume, and real-location cinema continuity."
+}

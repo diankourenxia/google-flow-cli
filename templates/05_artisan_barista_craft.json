@@ -1,0 +1,13 @@
+{
+  "id": "05_artisan_barista_craft",
+  "title": "匠人品牌商拍",
+  "genre": "暗调拉花咖啡纪录片",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "stillPrompt": "Vertical 9:16 documentary-style luxury brand commercial still shot on ARRI Alexa Mini LF, 50mm f/1.4 prime lens, warm moody specialty coffee bar. A sharp shaft of late-afternoon amber sunlight streams through a side window illuminating microscopic dust motes and curling espresso steam against a rich dark walnut and brushed-brass bar background in creamy bokeh. A 29-year-old East Asian male head barista with natural tousled dark hair, realistic skin texture, rolled-up black cotton sleeves showing real forearm hairs and natural knuckles, wears a washed olive-grey heavy canvas apron. Leaning over the dark slate counter in deep quiet absorption, he holds a matte steel pitcher pouring glossy microfoam milk cleanly into a handmade charcoal stoneware cup to craft a crisp rosetta latte art; side-backlit steam illuminates his focused profile. Authentic cinema film grain, rich tactile materials, zero stock-photo plastic look.",
+  "videoPrompt": "Crisp tactile live-action commercial motion directly from this frame. His steady hands finish pouring the silky white microfoam milk in a delicate rhythmic wiggle across the dark crema, drawing a clean rosetta pattern as hot translucent steam swirls upward through the warm shaft of afternoon sunlight; he pauses naturally with a subtle satisfied exhale and gently lowers the steel pitcher onto the counter. Ultra-smooth slow dolly push-in with subtle rack focus gliding from the glossy milk surface up toward his focused expression. Realistic delicate milk pour sound and quiet specialty coffee shop ambience. Strict hand physics and face continuity."
+}

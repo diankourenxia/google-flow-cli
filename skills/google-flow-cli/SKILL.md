@@ -42,7 +42,10 @@ Use this skill when the user wants an AI Agent to generate images or videos usin
        --model omni-1.2-flash --aspect 16:9 --resolution 720p --duration 8 \
        --upscale 1080p --out ./out/final-1080p.mp4
      ```
-4. **Batch pipeline (resume-safe)**:
+4. **Reuse verified live-action cinema templates (anti-plastic realism)**:
+   - See `templates/live-action-cinema-pack.json` (`templates/01_*.json` – `templates/10_*.json`) for 10 photorealistic 9:16 genres (neo-noir rain, cafe blue-hour cinema, Paris silk lookbook, misty bamboo wuxia, barista craft, sunrise runner, Michelin chef fire, dusk GT coupe, macro perfume, backlit gardenia).
+   - Always lock the photorealistic keyframe first at **0 credits** (`Nano Banana 2.1`), inspect for natural skin texture & motivated lighting, then animate with `Omni 1.2 Flash` (`360p 8s` = 8 credits -> `0-credit 720p-upscaled`, or `720p 8s` = 24 credits -> `0-credit 1080p`).
+5. **Batch pipeline (resume-safe)**:
    ```bash
    python3 flow_cli.py batch --manifest ./manifest.example.json --report ./out/report.json
    ```

@@ -166,11 +166,30 @@ python3 flow_cli.py batch --manifest ./manifest.example.json --report ./out/repo
 
 ## 接入 AI Agent（Antigravity / Cursor / Claude Code）
 
-仓库内置了即插即用的 Skill 文件 [`skills/google-flow-cli/SKILL.md`](skills/google-flow-cli/SKILL.md) 与 [`AGENTS.md`](AGENTS.md)。
+仓库内置了即插即用的 Skill 文件 [`skills/google-flow-cli/SKILL.md`](skills/google-flow-cli/SKILL.md)、[`AGENTS.md`](AGENTS.md) 与 **10 套实测去塑料感真人电影级提示词模板**（[`templates/live-action-cinema-pack.json`](templates/live-action-cinema-pack.json)）。
+
+### 内置 10 套真人实拍电影级模板（0 积分首帧锁真人 → 8 积分动态 → 0 积分升清）
+
+![8 Live-Action Cinema Keyframes generated at 0 credits](docs/live-action-showcase.jpg)
+
+所有模板均已通过 **Nano Banana 2.1（0 积分出首帧，先确认皮肤纹理与自然电影光影不塑料）→ Omni 1.2 Flash 360p 8s（每条 8 积分）→ 免费 720p 升清（0 积分）** 实跑验证，包含：
+
+| # | 模板文件 | 题材方向 | 适用创作者场景 |
+| :--- | :--- | :--- | :--- |
+| 01 | [`templates/01_noir_rain_man.json`](templates/01_noir_rain_man.json) | 港风悬疑雨夜 | 都市悬疑 / 电影感短剧开场 |
+| 02 | [`templates/02_cafe_rain_woman.json`](templates/02_cafe_rain_woman.json) | 雨窗情绪胶片 | 情绪号 / 书单 / 文艺感日常 |
+| 03 | [`templates/03_paris_silk_fashion.json`](templates/03_paris_silk_fashion.json) | 巴黎金光高奢街拍 | 服装电商 / Lookbook 种草 |
+| 04 | [`templates/04_wuxia_bamboo_mist.json`](templates/04_wuxia_bamboo_mist.json) | 晨雾竹林新中式国风 | 国风 / 武侠实拍（零网红磨皮） |
+| 05 | [`templates/05_artisan_barista_craft.json`](templates/05_artisan_barista_craft.json) | 暗调斜光拉花咖啡师 | 餐饮 / 实体店品牌纪录片 |
+| 06 | [`templates/06_sunrise_runner_tvc.json`](templates/06_sunrise_runner_tvc.json) | 天台晨光汗水跑者 | 运动大牌 / 能量感商拍广告 |
+| 07 | [`templates/07_michelin_chef_fire.json`](templates/07_michelin_chef_fire.json) | 米其林明火炙烤主厨 | 深夜厨房 / 美食探店大片 |
+| 08 | [`templates/08_luxury_car_dusk.json`](templates/08_luxury_car_dusk.json) | 黄昏跨海豪车驾控 | 汽车 / 男装 / 高端生活方式 |
+| 09 | [`templates/09_luxury_macro_perfume.json`](templates/09_luxury_macro_perfume.json) | 暗调琥珀香水微距 | 香氛 / 腕表大牌微距带货 |
+| 10 | [`templates/10_flower_glow_cinema.json`](templates/10_flower_glow_cinema.json) | 暗林逆光发光花海 | 治愈系光影美学大片 |
 
 将 `skills/google-flow-cli/` 复制到你的工具技能目录（如 `.agents/skills/` 或 `.claude/skills/`），即可直接用自然语言让 Agent 调 Flow 干活：
 
-> *"先用 google-flow-cli 查一下我剩下的 Flow 积分，然后生成一张 16:9 赛博茶馆的 4K 封面图，再跑一段 8 秒 720p→1080p 的慢推镜样片放到 ./out/ 目录。"*
+> *"先用 google-flow-cli 查一下我剩下的 Flow 积分，然后套用 `templates/01_noir_rain_man.json` 先 0 积分生成真人首帧，确认无塑料感后再跑 8 秒 360p 并免费升 720p 放到 ./out/ 目录。"*
 
 ---
 

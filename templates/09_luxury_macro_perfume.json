@@ -1,0 +1,13 @@
+{
+  "id": "09_luxury_macro_perfume",
+  "title": "高奢微距商拍",
+  "genre": "琥珀香水/名表广告",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "videoPrompt": "Ultra-slow tactile commercial macro cinema shot from this frame. A single crystal-clear amber droplet falls slowly onto the dark wet volcanic basalt beside the perfume flacon, sending glowing golden backlit concentric ripples across the thin dark water film while caustic light dances across the faceted glass. Subtle micro-push-in on 100mm macro lens, crisp delicate water drop acoustics and rich dark ambient hush.",
+  "stillPrompt": "Vertical 9:16 ultra-luxury commercial macro photography shot on ARRI Alexa Mini LF, 100mm macro cinema lens. Heavy faceted crystal perfume bottle filled with glowing warm amber liquid resting on a dark wet volcanic basalt slab with deep clean shadow negative space. A single motivated 3600K golden rim spotlight slices from behind through the glass, casting razor-sharp golden caustic light refractions across wet black stone. Crisp water droplets beading on the basalt, zero cheap glow, true Chanel/Dior TVC aesthetics."
+}

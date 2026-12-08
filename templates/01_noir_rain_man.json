@@ -1,0 +1,13 @@
+{
+  "id": "01_noir_rain_man",
+  "title": "悬疑电影开场",
+  "genre": "都市雨夜电影短剧",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "stillPrompt": "Vertical 9:16 live-action cinema still frame from a prestige Hong Kong neo-noir thriller, shot on 35mm Kodak Vision3 500T with a 50mm f/1.4 Cooke prime lens. Late-night rainy city crosswalk after midnight: warm amber streetlamps and distant blurred red-cyan wet neon signs reflect on dark rain-slicked asphalt. A 32-year-old East Asian man with realistic short tousled damp hair, light stubble, and unretouched weathered skin pores wears a dark charcoal wool trench coat with upturned wet collar. He stands under a transparent rain-beaded umbrella, head turned slightly in three-quarter profile looking cautiously off-camera as passing headlight glow cuts across his damp cheekbone and jawline. Rain streaks caught in the dark backlight, out-of-focus foreground blurred taxi taillight bokeh on lower edge. Deep clean shadows, raw authentic film grain, candid theatrical movie frame, zero beauty filter, zero studio gloss.",
+  "videoPrompt": "Subtle authentic live-action cinema motion from this exact frame. Steady heavy rain falls continuously and splashes off the transparent umbrella rim while glowing raindrops slide down the clear canopy. Passing warm car headlights sweep slowly across his damp trench coat and realistic cheekbone as he slightly shifts his gaze off-camera and exhales a faint wisp of cool night breath. Handheld ARRI Alexa camera breathes with an ultra-slow subtle dolly push-in, wet neon reflections shimmer on distant asphalt. Realistic rain patter and distant muffled night traffic ambience. Strict continuity, zero face drift, zero plastic smoothing."
+}

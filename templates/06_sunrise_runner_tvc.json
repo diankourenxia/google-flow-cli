@@ -1,0 +1,13 @@
+{
+  "id": "06_sunrise_runner_tvc",
+  "title": "大牌运动广告",
+  "genre": "天台晨光汗水跑者",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "stillPrompt": "Vertical 9:16 prestige sports brand commercial still shot on 85mm f/1.4 anamorphic prime lens, Kodak Vision3 500T, crisp golden sunrise on a misty high-rise rooftop athletic track overlooking a softly blurred city skyline. Blazing low-angle warm sunrise rim light outlines the runner's shoulders, damp hair, and airborne morning mist against cool deep blue shadow tones. A 25-year-old East Asian male athlete with cropped damp hair, realistic skin pores, unretouched features, and authentic beads of glistening sweat on his forehead, temple, and collarbone wears a sweat-darkened charcoal technical running singlet. Caught candidly in medium close-up right after a sprint, jaw relaxed and mouth slightly open catching his breath, raising the back of one wrist toward his brow to wipe away sweat, gaze looking steadily forward off-camera with quiet grit. Subtle anamorphic warm sunrise flare, deep clean shadows, authentic sports documentary film grain, zero CGI sheen.",
+  "videoPrompt": "Powerful authentic live-action sports commercial motion from this exact frame. He smoothly finishes wiping sweat across his brow with the back of his wrist and drops his arm while his chest and shoulders rise and fall with deep realistic post-sprint breathing; a glistening bead of sweat rolls down his temple as faint warm vapor rises in the crisp golden sunrise air and morning breeze stirs his damp collar. Tight handheld cinema camera slow push-in with subtle natural breathing shake and golden rim-light shimmer. Authentic heavy controlled breathing and quiet early-morning rooftop wind ambience. Strict realism and zero face distortion."
+}

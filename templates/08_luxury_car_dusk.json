@@ -1,0 +1,13 @@
+{
+  "id": "08_luxury_car_dusk",
+  "title": "高奢汽车大片",
+  "genre": "黄昏跨海大桥驾控广告",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "stillPrompt": "Vertical 9:16 prestige automotive and menswear commercial film still shot on ARRI Alexa Mini LF, 50mm anamorphic prime lens, Kodak Vision3 500T, blue-hour dusk on an elevated coastal highway overlooking glowing city bridge lights. Viewed candidly from slightly outside the open driver-side window looking into the dark hand-stitched cognac-and-charcoal leather interior of a sleek modern grand tourer coupe. A 33-year-old East Asian man wearing a tailored matte charcoal cashmere turtleneck and subtle brushed-steel wristwatch sits relaxed at the leather steering wheel, one hand resting naturally at the top of the wheel while he gazes calmly forward at the twilight road ahead—never staring at the camera. Soft cool blue dusk skylight balances warm amber dashboard glow and blurred streaks of golden city traffic reflections across the car's dark metallic door sill and curved glass. Unretouched realistic skin pores, subtle stubble, authentic cinema film grain, zero CGI gloss.",
+  "videoPrompt": "Sleek live-action luxury car commercial motion from this exact frame. The grand tourer cruises smoothly along the elevated coastal highway as warm golden bridge streetlights glide swiftly across the glossy metallic door, curved glass, and the driver's calm focused jawline; his hand rests steadily on the leather steering wheel with subtle micro-adjustment while cool dusk breeze slightly stirs his hair. Smooth camera car parallel tracking shot with subtle natural road vibration, soft refined cabin hum and distant coastal wind. Strict identity, interior, and real-light continuity."
+}

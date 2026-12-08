@@ -1,0 +1,13 @@
+{
+  "id": "02_cafe_rain_woman",
+  "title": "情绪胶片大片",
+  "genre": "雨窗咖啡馆女主",
+  "aspect": "9:16",
+  "imageModel": "nano-banana-2.1",
+  "videoModel": "omni-1.2-flash",
+  "resolution": "360p",
+  "upscale": "720p-upscaled",
+  "duration": 8,
+  "stillPrompt": "Vertical 9:16 candid live-action indie film still shot on Leica SL2-S with a 50mm f/1.4 Summilux prime lens, Kodak Portra 400 cinema grade. Viewed slightly from outside through a rain-streaked wooden cafe window during blue-hour twilight; glistening raindrops and blurred warm street reflections sit in soft foreground depth. Inside the warmly lit timber cafe, a 25-year-old East Asian woman with natural freckles, soft stray wisps of dark hair, and zero makeup wears an oversized oatmeal ribbed wool sweater. She sits by the window cradling a warm handmade ceramic latte cup in both hands, subtle rising steam softening the air as she gazes calmly out toward the rainy street with a quiet contemplative three-quarter expression—not looking at the camera. Natural cool twilight key light balancing warm tungsten cafe interior, unretouched natural skin texture and fine hair fibers, subtle film grain, A24 cinema authenticity.",
+  "videoPrompt": "Gentle natural live-action motion continuing directly from this frame. Fine wisps of warm steam curl steadily upward from the ceramic cup between her hands; she lifts the cup slightly, exhales softly across the rim, blinks naturally, and shifts her quiet gaze slightly further down the rainy street with a barely perceptible warm micro-smile. Raindrops slowly trickle down the foreground glass window while distant out-of-focus twilight car lights drift past in warm bokeh. Ultra-slow gentle handheld camera push-in, soft natural rain on glass and quiet cafe room tone. Strict face and clothing continuity, authentic film grain."
+}
