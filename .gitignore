@@ -12,3 +12,4 @@ tmp/
 *.webp
 report.json
 .env
+!docs/live-action-showcase.jpg
