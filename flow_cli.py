@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import datetime
 import json
 import os
@@ -20,6 +21,7 @@ import re
 import shutil
 import socket
 import struct
+import subprocess
 import sys
 import time
 import urllib.error
@@ -33,6 +35,7 @@ DEFAULT_BRIDGE_TOKEN = os.environ.get("FLOW_BRIDGE_TOKEN", "").strip()
 DEFAULT_DOWNLOADS_DIR = Path(os.environ.get("FLOW_DOWNLOADS_DIR", str(Path.home() / "Downloads"))).expanduser()
 
 IMAGE_MODELS: dict[str, str] = {
+    "nano-banana-3": "Nano Banana 3",
     "nano-banana-2.1": "Nano Banana 2.1",
     "nano-banana-pro": "Nano Banana Pro",
     "nano-banana-2-lite": "Nano Banana 2 Lite",
@@ -85,6 +88,22 @@ def discover_devtools_port_file() -> Path:
     return candidates[0]
 
 
+def validate_image_upscale(model: str | None, resolution: str | None, upscale: str | None) -> None:
+    """Catch invalid 8K upscale pairs before running a Flow job."""
+    m = (model or DEFAULT_IMAGE_MODEL).strip().lower()
+    res = (resolution or "").strip().lower()
+    up = (upscale or DEFAULT_IMAGE_UPSCALE).strip().lower()
+    if up == "8k":
+        if "nano-banana-3" not in m:
+            raise ValueError(
+                f"Invalid combination for {model}: --upscale 8k is only supported for nano-banana-3 with native --resolution 2k."
+            )
+        if res and res != "2k":
+            raise ValueError(
+                f"Invalid combination for {model}: --upscale 8k requires native --resolution 2k (not '{res}')."
+            )
+
+
 def validate_video_upscale(model: str, resolution: str | None, upscale: str | None) -> None:
     """Catch invalid resolution->upscale pairs before spending Flow credits."""
     m = (model or DEFAULT_VIDEO_MODEL).strip().lower()
@@ -112,19 +131,30 @@ def estimate_credits(
     count = max(1, int(count))
     if media_type == "image":
         m = (model or DEFAULT_IMAGE_MODEL).lower()
+        validate_image_upscale(m, resolution if resolution in ("1k", "2k") else None, upscale)
+        if "nano-banana-3" in m:
+            note = (
+                "Google Flow image generations & upscales cost 0 credits (daily limits per plan): "
+                "Nano Banana 3 1K = 20/150/600/day (Free/Plus&Pro/Ultra); "
+                "native 2K = N/A / 75 / 300/day; 8K upscale (from native 2K) = Ultra 50/day; "
+                "Image Extract = 0/30/120/day; SVG Editor = 0/15/60/day."
+            )
+        else:
+            note = (
+                "Google Flow image generations & upscales cost 0 credits (daily limits per plan): "
+                "Nano Banana 2.1 & 2 Lite share 400/1,000/1,000/day (Free/Plus&Pro/Ultra); "
+                "2K upscale 200/500/500/day; Ultra 4K upscale 200/day."
+            )
         return {
             "mediaType": "image",
             "model": IMAGE_MODELS.get(m, model or DEFAULT_IMAGE_MODEL),
+            "resolution": resolution if resolution in ("1k", "2k") else None,
             "count": count,
             "upscale": upscale,
-            "generationCredits": 0 if ultra_tier else None,
-            "upscaleCredits": 0 if ultra_tier else None,
-            "totalCredits": 0 if ultra_tier else None,
-            "note": (
-                "Ultra tier: Nano Banana 2.1 / 2 Lite generation and 1K/2K/4K downloads cost 0 credits."
-                if ultra_tier
-                else "Exact image cost depends on plan (0 credits on Ultra; check --dry-run on your account)."
-            ),
+            "generationCredits": 0,
+            "upscaleCredits": 0,
+            "totalCredits": 0,
+            "note": note,
         }
 
     m = (model or DEFAULT_VIDEO_MODEL).lower()
@@ -417,7 +447,7 @@ class DirectCDPBackend:
                 time.sleep(3.5)
         return self.session_id
 
-    def eval_js(self, expr: str, *, await_promise: bool = True, timeout: float = 45.0) -> Any:
+    def eval_js(self, expr: str, *, await_promise: bool = True, timeout: float = 20.0) -> Any:
         assert self.session_id
         res = self.send(
             "Runtime.evaluate",
@@ -585,7 +615,7 @@ class BridgeBackend:
             time.sleep(4.0)
         return str(self.tab_id)
 
-    def eval_js(self, expr: str, *, await_promise: bool = True, timeout: float = 45.0) -> Any:
+    def eval_js(self, expr: str, *, await_promise: bool = True, timeout: float = 20.0) -> Any:
         assert self.tab_id is not None
         res = self.call(
             "execute",
@@ -713,9 +743,20 @@ class FlowPolicyError(RuntimeError):
 
 
 class FlowController:
-    def __init__(self, drv: DirectCDPBackend | BridgeBackend, *, downloads_dir: Path = DEFAULT_DOWNLOADS_DIR):
+    def __init__(
+        self,
+        drv: DirectCDPBackend | BridgeBackend,
+        *,
+        downloads_dir: Path = DEFAULT_DOWNLOADS_DIR,
+        action_delay: float = 1.5,
+    ):
         self.drv = drv
         self.downloads_dir = downloads_dir
+        self.action_delay = max(0.0, float(action_delay))
+
+    def _pause(self, factor: float = 1.0) -> None:
+        if self.action_delay > 0:
+            time.sleep(self.action_delay * factor)
 
     def _click_el_center(self, selector_js: str) -> dict[str, Any]:
         info = self.drv.eval_js(
@@ -982,6 +1023,42 @@ class FlowController:
         else:
             time.sleep(0.25)
 
+    def _select_aspect(self, aspect: str) -> None:
+        btn_info = self.drv.eval_js(
+            """(() => {
+  const btn = document.querySelector('button[aria-label^="Aspect ratio:"]');
+  if (!btn) return {found: false};
+  const r = btn.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return {found: false};
+  return {found: true, label: btn.getAttribute('aria-label') || '', x: r.left + r.width / 2, y: r.top + r.height / 2};
+})()"""
+        )
+        if btn_info and btn_info.get("found"):
+            if aspect in btn_info.get("label", ""):
+                return
+            self.drv.click_point(btn_info["x"], btn_info["y"])
+            time.sleep(0.5)
+            opt = self.drv.eval_js(
+                f"""(() => {{
+  const want = {json.dumps(aspect.strip())};
+  const items = [...document.querySelectorAll('[role="menuitemradio"], [role="menuitem"], [role="option"]')].filter(el => el.getBoundingClientRect().width > 0);
+  const hit = items.find(el => {{
+    const t = (el.innerText || '').replace(/\\s+/g, ' ').trim();
+    return t === want || t.startsWith(want + ' ') || t.includes(' ' + want + ' ');
+  }});
+  if (!hit) return {{found: false}};
+  const r = hit.getBoundingClientRect();
+  return {{found: true, x: r.left + r.width / 2, y: r.top + r.height / 2}};
+}})()"""
+            )
+            if opt and opt.get("found"):
+                self.drv.click_point(opt["x"], opt["y"])
+                time.sleep(0.35)
+                return
+            self.drv.press_key("Escape", "Escape", 27)
+            time.sleep(0.2)
+        self._click_radio(aspect)
+
     def configure_settings(
         self,
         *,
@@ -995,40 +1072,50 @@ class FlowController:
         duration: int | None = None,
     ) -> dict[str, Any]:
         self.open_settings_popover()
+        self._pause(0.8)
         self._click_radio("Image" if media_type == "image" else "Video")
-        time.sleep(0.3)
+        self._pause(0.8)
 
         if media_type == "video":
             self._click_radio("Frames" if video_mode == "frames" else "Ingredients")
-            time.sleep(0.25)
+            self._pause(0.8)
 
         if aspect:
-            self._click_radio(aspect)
+            self._select_aspect(aspect)
+            self._pause(0.8)
 
         if model:
             table = IMAGE_MODELS if media_type == "image" else VIDEO_MODELS
             label = table.get(model.lower(), model)
             chosen_model = self._select_model(label)
+            self._pause(0.8)
         else:
             chosen_model = self.drv.eval_js(
                 """(document.querySelector('button[aria-label="Select model family"]')?.innerText || '').replace(/\\s+/g, ' ').trim()"""
             )
 
-        if media_type == "image" and thinking:
-            self._click_radio(thinking.capitalize())
+        if media_type == "image":
+            if resolution:
+                self._click_radio(resolution.lower())
+                self._pause(0.8)
+            if thinking:
+                self._click_radio(thinking.capitalize())
+                self._pause(0.8)
 
         if media_type == "video":
             if resolution:
                 self._click_radio(resolution)
+                self._pause(0.8)
             if duration is not None:
                 has_slider = self.drv.eval_js("Boolean(document.querySelector('input[type=\"range\"], [role=\"slider\"]'))")
                 if has_slider:
                     self._set_omni_duration_slider(duration)
                 else:
                     self._click_radio(f"{duration}s")
+                self._pause(0.8)
 
         self._click_radio(f"x{max(1, min(4, int(count)))}")
-        time.sleep(0.3)
+        self._pause(0.8)
 
         cost_text = self.drv.eval_js(
             """(() => {
@@ -1037,6 +1124,7 @@ class FlowController:
 })()"""
         )
         self.close_settings_popover()
+        self._pause(0.6)
         summary = self.drv.eval_js(
             """(document.querySelector('button[aria-label="Settings trigger"]')?.innerText || '').replace(/\\s+/g, ' ').trim()"""
         )
@@ -1219,7 +1307,9 @@ class FlowController:
     .filter(i => i.src && i.getBoundingClientRect().width > 40)
     .sort(byPos)
     .map(i => i.src);
-  const failedCards = [...document.querySelectorAll('button')].filter(b => (b.innerText || '').trim() === 'Retry' && b.getBoundingClientRect().width > 0).length;
+  const failedRetry = [...document.querySelectorAll('button')].filter(b => (b.innerText || '').trim() === 'Retry' && b.getBoundingClientRect().width > 0).length;
+  const failedLabel = [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && /^Failed$/i.test((e.innerText || '').trim()) && e.getBoundingClientRect().width > 0).length;
+  const failedCards = Math.max(failedRetry, failedLabel);
   return { images: imgs, videos: vids, failedCards };
 })()"""
         )
@@ -1252,11 +1342,13 @@ class FlowController:
                 reason = self.drv.eval_js(
                     """(() => {
   const retry = [...document.querySelectorAll('button')].find(b => (b.innerText || '').trim() === 'Retry' && b.getBoundingClientRect().width > 0);
-  if (!retry) return 'Generation failed';
-  let p = retry.parentElement;
+  const fLeaf = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && /^Failed$/i.test((e.innerText || '').trim()) && e.getBoundingClientRect().width > 0);
+  const anchor = retry || fLeaf;
+  if (!anchor) return 'Generation failed';
+  let p = anchor.parentElement;
   for (let i = 0; i < 4 && p; i++) {
     const t = (p.innerText || '').trim();
-    if (/failed|violat|policy|unable|couldn't/i.test(t)) return t.replace(/\\s+/g, ' ').slice(0, 260);
+    if (/failed|violat|policy|unable|couldn't|unusual activity/i.test(t)) return t.replace(/\\s+/g, ' ').slice(0, 260);
     p = p.parentElement;
   }
   return 'Generation failed';
@@ -1265,14 +1357,19 @@ class FlowController:
                 raise FlowPolicyError(f"Google Flow generation rejected/failed: {reason}")
             pct = self.drv.eval_js(
                 """(() => {
-  const m = (document.body.innerText || '').match(/\\b(\\d{1,3})%/);
+  let pct = '';
+  for (const el of document.querySelectorAll('span, div, p')) {
+    if (el.childElementCount > 0) continue;
+    const t = (el.textContent || '').trim();
+    if (/^\\d{1,2}%$/.test(t) && el.getBoundingClientRect().width > 0) { pct = t; break; }
+  }
   const err = [...document.querySelectorAll('[role="alert"]')].map(e => (e.innerText || '').trim()).filter(Boolean).join(' | ');
-  return { pct: m ? m[1] + '%' : '', alert: err };
+  return { pct, alert: err };
 })()"""
             )
             if pct.get("alert") and re.search(r"failed|error|violat|policy|unable|couldn't|limit|credits", pct["alert"], re.I):
                 raise FlowPolicyError(f"Google Flow alert: {pct['alert']}")
-            if len(new_srcs) >= expected_count and not pct.get("pct"):
+            if len(new_srcs) >= expected_count and (media_type == "image" or not pct.get("pct")):
                 return new_srcs[:expected_count]
             now = time.time()
             if now - last_log >= 5.0:
@@ -1378,10 +1475,11 @@ class FlowController:
 
         dest.parent.mkdir(parents=True, exist_ok=True)
         want_text = {
+            "8k": "8K Upscaled",
             "4k": "4K Upscaled",
             "2k": "2K Upscaled",
             "1k": "1K Original size",
-            "original": "1K Original size",
+            "original": "Original size",
         }.get((upscale or DEFAULT_IMAGE_UPSCALE).lower(), "4K Upscaled")
 
         img_exts = {".jpg", ".jpeg", ".png", ".webp"}
@@ -1405,6 +1503,121 @@ class FlowController:
 })()"""
             )
             time.sleep(1.2)
+
+    def download_image_url(self, tile_src: str, dest: Path) -> Path:
+        raw_url = re.sub(r"=s\d+(-rw)?$", "=s0", tile_src)
+        meta = self.drv.eval_js(
+            f"""(async () => {{
+  let r = await fetch({json.dumps(raw_url)}, {{ credentials: 'include' }});
+  if (!r.ok) r = await fetch({json.dumps(tile_src)}, {{ credentials: 'include' }});
+  if (!r.ok) return {{ ok: false, status: r.status }};
+  const blob = await r.blob();
+  const buf = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {{
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }}
+  const b64 = btoa(bin);
+  window.__gfDlB64 = b64;
+  return {{ ok: true, mime: blob.type, size: bytes.length, b64Len: b64.length }};
+}})()""",
+            timeout=60.0,
+        )
+        if not meta or not meta.get("ok"):
+            raise RuntimeError(f"Failed to download image: {meta}")
+        parts: list[str] = []
+        for off in range(0, int(meta["b64Len"]), 48_000):
+            chunk = self.drv.eval_js(f"(window.__gfDlB64 || '').slice({off}, {off + 48_000})", await_promise=False, timeout=20.0)
+            if not isinstance(chunk, str):
+                raise RuntimeError(f"Chunked image read failed at offset={off}")
+            parts.append(chunk)
+        self.drv.eval_js("delete window.__gfDlB64; true;", await_promise=False, timeout=10.0)
+        raw = base64.b64decode("".join(parts))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(raw)
+        log(f"Saved image (chunked): {dest} ({len(raw) / 1024:.1f} KB, {meta.get('mime')})")
+        return dest
+
+    def _cdp_click_xy(self, x: float, y: float) -> None:
+        if isinstance(self.drv, BridgeBackend) and self.drv.tab_id is not None:
+            for ev in ("mouseMoved", "mousePressed", "mouseReleased"):
+                params: dict[str, Any] = {"type": ev, "x": float(x), "y": float(y)}
+                if ev != "mouseMoved":
+                    params.update({"button": "left", "clickCount": 1})
+                self.drv.call(
+                    "execute",
+                    {"action": "page.cdp", "args": {"tabId": self.drv.tab_id, "method": "Input.dispatchMouseEvent", "params": params}},
+                    retries=2,
+                    timeout=15,
+                )
+                time.sleep(0.1)
+        else:
+            self.drv.click_point(float(x), float(y))
+
+    def _download_extract_collection(self, out_dir: Path, *, max_layers: int = 8) -> list[str]:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        self._click_el_center(
+            """[...document.querySelectorAll('button, a')].find(b => /^Image Extract$/i.test((b.innerText || '').trim()) && b.getBoundingClientRect().left < 260 && b.getBoundingClientRect().width > 0)"""
+        )
+        time.sleep(2.2)
+        snap = self.snapshot_tiles()
+        imgs = (snap.get("images") or [])[:max_layers]
+        if not imgs:
+            raise RuntimeError("No extracted layer images found in Library -> Image Extract collection.")
+        saved: list[str] = []
+        for idx, src in enumerate(imgs, 1):
+            dest = out_dir / f"layer_{idx:02d}.png"
+            self.download_image_url(src, dest)
+            saved.append(str(dest))
+        return saved
+
+    def extract_image_layers(
+        self,
+        *,
+        asset_query: str | None = None,
+        out_dir: Path,
+        wait_sec: int = 55,
+        download_only: bool = False,
+    ) -> dict[str, Any]:
+        """Run Nano Banana 3 Image Extract to decompose an image into transparent RGBA PNG layers."""
+        self.ensure_project_grid()
+        if download_only:
+            files = self._download_extract_collection(out_dir)
+            return {"ok": True, "mode": "download_only", "layerCount": len(files), "outputs": files}
+        self._click_el_center(
+            """[...document.querySelectorAll('button, a')].find(b => /\\bTools\\b/.test(b.innerText || '') && b.getBoundingClientRect().width > 0)"""
+        )
+        time.sleep(2.2)
+        self._click_el_center(
+            """[...document.querySelectorAll('button, a, [role="tab"]')].find(b => /^Templates$/i.test((b.innerText || '').trim()) && b.getBoundingClientRect().width > 0)"""
+        )
+        time.sleep(2.2)
+        opened = self._click_el_center(
+            """[...document.querySelectorAll('button, a')].find(b => /Try Image Extract|^Image Extract$/i.test((b.innerText || '').trim()) && b.getBoundingClientRect().left > 240 && b.getBoundingClientRect().width > 0)"""
+        )
+        if not opened.get("ok"):
+            raise RuntimeError("Image Extract tool not found under Flow Tools -> Templates.")
+        time.sleep(3.5)
+        vp = self.drv.eval_js("({w: window.innerWidth, h: window.innerHeight})") or {"w": 1712, "h": 879}
+        self._cdp_click_xy(round(vp["w"] * 0.565), round(vp["h"] * 0.550))
+        time.sleep(2.2)
+        if asset_query:
+            picked = self._click_el_center(
+                f"""[...document.querySelectorAll('[role="option"], button, li')].find(e => (e.innerText || '').toLowerCase().includes({json.dumps(asset_query.lower())}) && e.getBoundingClientRect().width > 0)"""
+            )
+            if not picked.get("ok"):
+                raise RuntimeError(f"Asset matching '{asset_query}' not found in Flow picker.")
+            self._pause(1.0)
+        added = self._click_el_center(
+            """[...document.querySelectorAll('button')].find(b => /^Add media$/i.test((b.innerText || '').trim()) && b.getBoundingClientRect().width > 0)"""
+        )
+        if not added.get("ok"):
+            raise RuntimeError("'Add media' button not found in Flow asset picker.")
+        log(f"Submitted Nano Banana 3 Image Extract; waiting {wait_sec}s for transparent layer split...")
+        time.sleep(max(15, int(wait_sec)))
+        files = self._download_extract_collection(out_dir)
+        return {"ok": True, "assetQuery": asset_query or "(latest)", "layerCount": len(files), "outputs": files}
 
     def download_video_tile(self, thumb_src: str, dest: Path, *, upscale: str = "original") -> Path:
         self.drv.eval_js("performance.clearResourceTimings(); true;")
@@ -1501,6 +1714,8 @@ def run_single_job(flow: FlowController, job: dict[str, Any], *, dry_run: bool =
     upscale = str(job.get("upscale") or (DEFAULT_IMAGE_UPSCALE if media_type == "image" else "original"))
     if media_type == "video":
         validate_video_upscale(model, resolution, upscale)
+    else:
+        validate_image_upscale(model, resolution, upscale)
 
     if not dry_run and not force and all(t.exists() and t.stat().st_size > 1024 for t in targets):
         log(f"Skipping existing output(s): {', '.join(str(t) for t in targets)} (use --force to overwrite)")
@@ -1597,6 +1812,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cdp-port", type=int, default=None, help="Explicit Chrome remote debugging port for --backend cdp")
     p.add_argument("--project-url", default=None, help="Specific https://flow.google.com/project/... URL to target")
     p.add_argument("--downloads-dir", default=str(DEFAULT_DOWNLOADS_DIR), help=f"Chrome Downloads folder (default: {DEFAULT_DOWNLOADS_DIR})")
+    p.add_argument("--action-delay", type=float, default=1.5, help="Calm UI settling delay in seconds between Flow settings actions (default: 1.5)")
 
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -1605,25 +1821,32 @@ def build_parser() -> argparse.ArgumentParser:
     pe = sub.add_parser("estimate", parents=[common], help="Estimate Flow credit cost offline (0 browser calls)")
     pe.add_argument("--type", dest="media_type", choices=("image", "video"), required=True)
     pe.add_argument("--model", default=None)
-    pe.add_argument("--resolution", default=DEFAULT_VIDEO_RESOLUTION, choices=("360p", "720p"))
+    pe.add_argument("--resolution", default=DEFAULT_VIDEO_RESOLUTION, choices=("1k", "2k", "360p", "720p"))
     pe.add_argument("--duration", type=int, default=8)
     pe.add_argument("--count", type=int, default=1)
     pe.add_argument("--upscale", default="original")
     pe.add_argument("--ultra", action="store_true", help="Apply Ultra tier credit rules (0-credit images / 5-credit Veo Lite)")
 
-    pi = sub.add_parser("image", parents=[common], help="Generate image(s) via Nano Banana (0 credits + 0-credit 4K download on Ultra)")
+    pi = sub.add_parser("image", parents=[common], help="Generate image(s) via Nano Banana 3 / 2.1 / 2 Lite (0 credits)")
     pi.add_argument("--prompt", required=True)
     pi.add_argument("--model", default=DEFAULT_IMAGE_MODEL, choices=tuple(IMAGE_MODELS.keys()))
     pi.add_argument("--aspect", default="16:9", choices=ASPECT_RATIOS_IMAGE)
+    pi.add_argument("--resolution", default=None, choices=("1k", "2k"), help="Native image resolution (Nano Banana 3 supports native 1k / 2k)")
     pi.add_argument("--thinking", default=None, choices=("low", "medium", "high"))
     pi.add_argument("--count", type=int, default=1, choices=(1, 2, 3, 4))
     pi.add_argument("--ref", action="append", default=[], help="Local reference image path (repeatable)")
-    pi.add_argument("--upscale", default=DEFAULT_IMAGE_UPSCALE, choices=("4k", "2k", "1k", "original"))
+    pi.add_argument("--upscale", default=DEFAULT_IMAGE_UPSCALE, choices=("8k", "4k", "2k", "1k", "original"), help="8k requires nano-banana-3 with native 2k (Ultra 50/day, 0 credits)")
     pi.add_argument("--out", default=None)
     pi.add_argument("--out-dir", default=None)
     pi.add_argument("--timeout", type=int, default=120)
     pi.add_argument("--dry-run", action="store_true", help="Fill prompt & settings to inspect cost without generating")
     pi.add_argument("--force", action="store_true", help="Regenerate even if output file already exists")
+
+    px = sub.add_parser("extract", parents=[common], help="Split a Flow image into transparent RGBA PNG layers via Nano Banana 3 Image Extract (0 credits)")
+    px.add_argument("--asset", default=None, help="Substring of existing asset name in the Flow project (defaults to newest)")
+    px.add_argument("--out-dir", required=True, help="Directory to save extracted transparent PNG layers")
+    px.add_argument("--wait", type=int, default=55, help="Seconds to wait for layer decomposition (default: 55)")
+    px.add_argument("--download-only", action="store_true", help="Skip extraction and download the latest Library -> Image Extract collection")
 
     pv = sub.add_parser("video", parents=[common], help="Generate video(s) via Omni 1.2 Flash or Veo 3.1")
     pv.add_argument("--prompt", required=True)
@@ -1654,6 +1877,7 @@ def build_parser() -> argparse.ArgumentParser:
     pb.add_argument("--report", default=None, help="Write per-job status JSON incrementally")
     pb.add_argument("--dry-run", action="store_true")
     pb.add_argument("--force", action="store_true")
+    pb.add_argument("--job-interval", type=float, default=20.0, help="Cooldown seconds between executed batch jobs (default: 20)")
 
     return p
 
@@ -1678,6 +1902,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "video":
         validate_video_upscale(args.model, args.resolution, args.upscale)
+    if args.cmd == "image":
+        validate_image_upscale(args.model, args.resolution, args.upscale)
 
     drv = connect_backend(
         args.backend,
@@ -1687,7 +1913,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     try:
         drv.attach_flow_tab(project_url=args.project_url)
-        flow = FlowController(drv, downloads_dir=Path(args.downloads_dir).expanduser())
+        flow = FlowController(drv, downloads_dir=Path(args.downloads_dir).expanduser(), action_delay=args.action_delay)
 
         if args.cmd == "status":
             res = flow.read_status()
@@ -1704,6 +1930,17 @@ def main(argv: list[str] | None = None) -> int:
                 )
             return 0
 
+        if args.cmd == "extract":
+            res = flow.extract_image_layers(
+                asset_query=args.asset,
+                out_dir=Path(args.out_dir).expanduser(),
+                wait_sec=args.wait,
+                download_only=args.download_only,
+            )
+            if as_json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+
         if args.cmd == "image":
             res = run_single_job(
                 flow,
@@ -1712,6 +1949,7 @@ def main(argv: list[str] | None = None) -> int:
                     "prompt": args.prompt,
                     "model": args.model,
                     "aspect": args.aspect,
+                    "resolution": args.resolution,
                     "thinking": args.thinking,
                     "count": args.count,
                     "ref": args.ref,
@@ -1758,6 +1996,7 @@ def main(argv: list[str] | None = None) -> int:
             jobs = load_manifest(Path(args.manifest).expanduser())
             report_path = Path(args.report).expanduser() if args.report else None
             results = []
+            job_interval = max(0.0, float(getattr(args, "job_interval", 20.0) or 0.0))
             for idx, job in enumerate(jobs, 1):
                 if args.out_dir and not job.get("out") and not job.get("out_dir"):
                     job = {**job, "out_dir": args.out_dir}
@@ -1765,9 +2004,18 @@ def main(argv: list[str] | None = None) -> int:
                 try:
                     r = run_single_job(flow, job, dry_run=args.dry_run, force=args.force)
                     results.append({"id": job.get("id"), **r})
+                    if not r.get("skipped") and not r.get("dryRun") and job_interval > 0 and idx < len(jobs):
+                        log(f"  [Cooldown] Waiting {job_interval:.0f}s before next job...")
+                        time.sleep(job_interval)
                 except Exception as exc:
                     log(f"  [FAILED] {exc}")
                     results.append({"id": job.get("id"), "ok": False, "error": str(exc)})
+                    if re.search(r"unusual activity|recaptcha|captcha|not signed in", str(exc), re.I):
+                        log("  [ABORT] Flow reported unusual activity or CAPTCHA; stopping remaining batch jobs.")
+                        if report_path:
+                            report_path.parent.mkdir(parents=True, exist_ok=True)
+                            report_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+                        break
                 if report_path:
                     report_path.parent.mkdir(parents=True, exist_ok=True)
                     report_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")

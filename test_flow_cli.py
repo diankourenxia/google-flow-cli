@@ -54,6 +54,19 @@ class TestCreditAndUpscaleRules(unittest.TestCase):
         est = flow_cli.estimate_credits("image", model="nano-banana-2.1", upscale="4k", ultra_tier=True)
         self.assertEqual(est["totalCredits"], 0)
 
+        est_nb3 = flow_cli.estimate_credits(
+            "image", model="nano-banana-3", resolution="2k", upscale="8k", ultra_tier=True
+        )
+        self.assertEqual(est_nb3["totalCredits"], 0)
+        self.assertEqual(est_nb3["model"], "Nano Banana 3")
+
+    def test_8k_upscale_requires_nano_banana_3_2k(self) -> None:
+        with self.assertRaises(ValueError):
+            flow_cli.validate_image_upscale("nano-banana-2.1", "1k", "8k")
+        with self.assertRaises(ValueError):
+            flow_cli.validate_image_upscale("nano-banana-3", "1k", "8k")
+        flow_cli.validate_image_upscale("nano-banana-3", "2k", "8k")
+
 
 class TestManifestAndOutputs(unittest.TestCase):
     def test_load_json_and_jsonl_manifests(self) -> None:
@@ -87,6 +100,24 @@ class TestManifestAndOutputs(unittest.TestCase):
         self.assertEqual(args.cmd, "video")
         self.assertEqual(args.upscale, "1080p")
         self.assertTrue(args.dry_run)
+
+        img_args = parser.parse_args(
+            ["--action-delay", "2.0", "image", "--prompt", "bottle", "--model", "nano-banana-3", "--resolution", "2k", "--thinking", "high", "--upscale", "8k"]
+        )
+        self.assertEqual(img_args.cmd, "image")
+        self.assertEqual(img_args.model, "nano-banana-3")
+        self.assertEqual(img_args.resolution, "2k")
+        self.assertEqual(img_args.upscale, "8k")
+        self.assertEqual(img_args.action_delay, 2.0)
+
+        ext_args = parser.parse_args(["extract", "--asset", "Woman", "--out-dir", "/tmp/layers", "--download-only"])
+        self.assertEqual(ext_args.cmd, "extract")
+        self.assertEqual(ext_args.asset, "Woman")
+        self.assertTrue(ext_args.download_only)
+
+        b_args = parser.parse_args(["batch", "--manifest", "jobs.json", "--job-interval", "20"])
+        self.assertEqual(b_args.cmd, "batch")
+        self.assertEqual(b_args.job_interval, 20.0)
 
 
 class TestLocalBridgeRoundTrip(unittest.TestCase):
